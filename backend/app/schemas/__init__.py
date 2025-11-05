@@ -28,5 +28,31 @@ __all__ = [
 
     # User schemas
     "UserResponse",
-    "AddressCreate"
+    "AddressCreate",
+
+    # Admin schemas
+    "ProductPriceUpdate",
+    "ProductStockUpdate",
+    "BulkProductUpdate",
+    "BulkUpdateRequest",
+    "DiscountCreate",
+    "DiscountUpdate",
+    "DiscountResponse",
+    "FlashSaleCreate",
+    "FlashSaleResponse",
+    "BulkPricingCreate",
+    "BulkPricingResponse",
+    "InventoryLogResponse",
+    "StockAlertResponse",
+    "InventoryReport",
+    "SalesPerformance",
+    "AdminDashboardData",
+    "AdminActivityResponse",
+    "AdminProductResponse",
+    "AdminProductListResponse",
+    "CategoryCreate",
+    "CategoryUpdate",
+    "AdminCategoryResponse",
+    "AdminUserResponse",
+    "AdminApiResponse"
 ]
