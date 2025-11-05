@@ -6,6 +6,7 @@ from .delivery import DeliveryPartner, DeliveryAssignment
 from .zone import Feature, FeatureVote, FeedbackSubmission, BetaFeature, BetaTester
 from .charity import CharitableCampaign, Donation
 from .system import UserSession, AuditLog
+from .admin import Discount, FlashSale, ProductDiscount, BulkPricing, InventoryLog, StockAlert, AdminActivityLog
 
 __all__ = [
     "User", "UserAddress",
