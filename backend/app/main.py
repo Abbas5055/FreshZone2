@@ -38,6 +38,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(auth_router, prefix="/api/auth", tags=["authentication"])
+app.include_router(products_router, tags=["products"])
 
 # Exception handlers
 @app.exception_handler(StarletteHTTPException)
