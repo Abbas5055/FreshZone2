@@ -2,10 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from typing import Optional
+from datetime import timedelta
 
-from ...database import get_db
+from ...database import get_db, redis_service
 from ...services.auth_service import AuthService
 from ...models import User
+from ...config import settings
 from ...schemas.auth import (
     FirebaseLoginRequest,
     AuthResponse,
