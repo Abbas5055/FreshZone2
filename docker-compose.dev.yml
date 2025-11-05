@@ -1,0 +1,144 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: freshzone-postgres-dev
+    environment:
+      POSTGRES_DB: freshzone_dev
+      POSTGRES_USER: freshzone_user
+      POSTGRES_PASSWORD: freshzone_dev_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - freshzone-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U freshzone_user -d freshzone_dev"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: freshzone-redis-dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data_dev:/data
+    networks:
+      - freshzone-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass dev_redis_password
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # FastAPI Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: freshzone-backend-dev
+    environment:
+      DATABASE_URL: postgresql://freshzone_user:freshzone_dev_password@postgres:5432/freshzone_dev
+      REDIS_URL: redis://:dev_redis_password@redis:6379
+      SECRET_KEY: dev_secret_key_change_in_production
+      DEBUG: "true"
+      ENVIRONMENT: development
+      FIREBASE_PROJECT_ID: freshzone-dev
+      RAZORPAY_KEY_ID: rzp_test_...
+      RAZORPAY_KEY_SECRET: ...
+      CORS_ORIGINS: '["http://localhost:3000", "http://localhost:8080", "*"]'
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - freshzone-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Flutter Web Development Server
+  flutter-web:
+    build:
+      context: ./mobile
+      dockerfile: Dockerfile.web-dev
+    container_name: freshzone-flutter-web-dev
+    environment:
+      API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./mobile:/app
+      - /app/build
+    depends_on:
+      - backend
+    networks:
+      - freshzone-network
+    restart: unless-stopped
+
+  # pgAdmin for Database Management (Optional)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: freshzone-pgadmin-dev
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@freshzone.dev
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data_dev:/var/lib/pgadmin
+    networks:
+      - freshzone-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+
+  # Redis Commander for Redis Management (Optional)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: freshzone-redis-commander-dev
+    environment:
+      REDIS_HOSTS: local:redis:6379:0:dev_redis_password
+    ports:
+      - "8081:8081"
+    networks:
+      - freshzone-network
+    restart: unless-stopped
+    depends_on:
+      - redis
+
+volumes:
+  postgres_data_dev:
+    driver: local
+  redis_data_dev:
+    driver: local
+  pgadmin_data_dev:
+    driver: local
+
+networks:
+  freshzone-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

@@ -1,0 +1,85 @@
+name: freshzone
+description: Smart Shopping, Seamless Delivery, and a Community for Innovation
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Authentication
+  firebase_core: ^2.24.2
+  firebase_auth: ^4.15.3
+
+  # State Management
+  provider: ^6.1.1
+  flutter_bloc: ^8.1.3
+
+  # HTTP & API
+  http: ^1.1.0
+  dio: ^5.3.2
+
+  # Local Storage
+  shared_preferences: ^2.2.2
+  flutter_secure_storage: ^9.0.0
+
+  # UI Components
+  google_fonts: ^6.1.0
+  cached_network_image: ^3.3.0
+  shimmer: ^3.0.0
+  lottie: ^2.7.0
+
+  # Navigation
+  go_router: ^12.1.3
+
+  # Utilities
+  equatable: ^2.0.5
+  json_annotation: ^4.8.1
+  intl: ^0.18.1
+  logger: ^2.0.2+1
+
+  # Payment
+  razorpay_flutter: ^1.3.0
+
+  # Maps & Location
+  google_maps_flutter: ^2.5.0
+  geolocator: ^10.1.0
+
+  # Real-time
+  web_socket_channel: ^2.4.0
+
+  # Image Picker
+  image_picker: ^1.0.4
+
+  # Permission Handler
+  permission_handler: ^11.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  build_runner: ^2.4.7
+  json_serializable: ^6.7.1
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/animations/
+    - assets/icons/
+
+flutter_intl:
+  enabled: true
+  class_name: S
+  main_locale: en_US
+  arb_dir: lib/l10n
+  output_dir: lib/generated
+  use_deferred_loading: false
