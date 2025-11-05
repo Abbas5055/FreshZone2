@@ -36,6 +36,54 @@ class User(Base):
     beta_tester_entries = relationship("BetaTester", back_populates="user")
     donations = relationship("Donation", back_populates="user")
 
+    # Admin relationships
+    wallet = relationship("UserWallet", back_populates="user", uselist=False)
+    bank_accounts = relationship("BankAccount", back_populates="user", uselist=False)
+    upi_accounts = relationship("UPIAccount", back_populates="user", uselist=False)
+
+    def get_wallet_balance(self):
+        """Get current wallet balance"""
+        return self.current_balance if self.wallet else 0.0
+
+    def add_to_wallet(self, amount: float, description: str, reference_id=None, payment_method=None):
+        """Add money to wallet"""
+        if amount <= 0:
+            return False
+
+        # Create wallet if doesn't exist
+        if not self.wallet:
+            self.wallet = UserWallet(user_id=self.id, current_balance=0.0)
+
+        old_balance = self.current_balance
+        new_balance = old_balance + amount
+        self.current_balance = new_balance
+
+        # Create transaction
+        transaction = WalletTransaction(
+            user_id=self.id,
+            transaction_type='top_up',
+            amount=amount,
+            balance_before=old_balance,
+            balance_after=new_balance,
+            reference_id=reference_id,
+            reference_type='top_up',
+            description=description,
+            payment_method=payment_method or 'wallet',
+            status='pending'
+        )
+
+        self.updated_at = datetime.now(timezone.utc)
+
+        return True
+
+    # Relationships
+    addresses = relationship("UserAddress", back_populates="user", cascade="all, delete-orphan")
+    orders = relationship("Order", back_populates="user")
+    feedback_submissions = relationship("FeedbackSubmission", back_populates="user")
+    feature_votes = relationship("FeatureVote", back_populates="user")
+    beta_tester_entries = relationship("BetaTester", back_populates="user")
+    donations = relationship("Donation", back_populates="user")
+
 class UserAddress(Base):
     __tablename__ = "user_addresses"
 
