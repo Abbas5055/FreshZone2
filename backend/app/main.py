@@ -11,6 +11,7 @@ from .database import engine
 from .models import Base
 from .api.auth import router as auth_router
 from .api.products import router as products_router
+from .api.admin import router as admin_router
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
