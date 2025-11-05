@@ -1,0 +1,23 @@
+FROM cirrusci/flutter:3.16.0
+
+WORKDIR /app
+
+# Install dependencies
+COPY pubspec.yaml ./
+RUN flutter pub get
+
+# Copy source code
+COPY . .
+
+# Build for web
+RUN flutter config --enable-web
+RUN flutter build web --no-web-resources-cdn
+
+# Install Python for simple HTTP server
+RUN apt-get update && apt-get install -y python3 && rm -rf /var/lib/apt/lists/*
+
+# Expose port
+EXPOSE 3000
+
+# Serve the web build
+CMD ["python3", "-m", "http.server", "3000", "--directory", "build/web"]
