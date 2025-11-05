@@ -1,0 +1,337 @@
+-- FreshZone Database Schema
+-- PostgreSQL initialization script
+
+-- Enable required extensions
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+
+-- User Management Tables
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    firebase_uid VARCHAR(255) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE,
+    phone VARCHAR(20) UNIQUE,
+    full_name VARCHAR(100),
+    profile_image_url TEXT,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+
+    -- Zone module specific fields
+    bio TEXT,
+    community_score INTEGER DEFAULT 0,
+    innovation_contributions INTEGER DEFAULT 0
+);
+
+CREATE TABLE user_addresses (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    type VARCHAR(20) NOT NULL, -- 'home', 'work', 'other'
+    name VARCHAR(100) NOT NULL,
+    address_line1 TEXT NOT NULL,
+    address_line2 TEXT,
+    city VARCHAR(100) NOT NULL,
+    state VARCHAR(100) NOT NULL,
+    postal_code VARCHAR(20) NOT NULL,
+    country VARCHAR(100) DEFAULT 'India',
+    latitude DECIMAL(10, 8),
+    longitude DECIMAL(11, 8),
+    is_default BOOLEAN DEFAULT false,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Product Catalog Tables
+CREATE TABLE categories (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(100) NOT NULL,
+    slug VARCHAR(100) UNIQUE NOT NULL,
+    description TEXT,
+    parent_id UUID REFERENCES categories(id),
+    image_url TEXT,
+    sort_order INTEGER DEFAULT 0,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE products (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    category_id UUID REFERENCES categories(id),
+    name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
+    description TEXT,
+    brand VARCHAR(100),
+    sku VARCHAR(100) UNIQUE,
+    barcode VARCHAR(50),
+    weight DECIMAL(8, 2), -- in grams
+    dimensions JSONB, -- {length, width, height} in cm
+
+    -- Pricing
+    regular_price DECIMAL(10, 2) NOT NULL,
+    sale_price DECIMAL(10, 2),
+    cost_price DECIMAL(10, 2),
+
+    -- Inventory
+    stock_quantity INTEGER DEFAULT 0,
+    reorder_level INTEGER DEFAULT 10,
+    is_track_inventory BOOLEAN DEFAULT true,
+
+    -- Media
+    image_urls TEXT[], -- Array of image URLs
+    video_url TEXT,
+
+    -- Status
+    is_active BOOLEAN DEFAULT true,
+    is_featured BOOLEAN DEFAULT false,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE product_attributes (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id UUID REFERENCES products(id) ON DELETE CASCADE,
+    attribute_name VARCHAR(100) NOT NULL,
+    attribute_value TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Order Management Tables
+CREATE TABLE orders (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_number VARCHAR(50) UNIQUE NOT NULL,
+    user_id UUID REFERENCES users(id),
+
+    -- Delivery Information
+    delivery_address_id UUID REFERENCES user_addresses(id),
+    delivery_slot_start TIMESTAMP WITH TIME ZONE,
+    delivery_slot_end TIMESTAMP WITH TIME ZONE,
+    delivery_instructions TEXT,
+
+    -- Order Status
+    status VARCHAR(20) NOT NULL DEFAULT 'placed', -- placed, confirmed, packed, out_for_delivery, delivered, cancelled
+    payment_status VARCHAR(20) NOT NULL DEFAULT 'pending', -- pending, paid, failed, refunded
+
+    -- Financials
+    subtotal DECIMAL(10, 2) NOT NULL,
+    delivery_fee DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    tax_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    discount_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    tip_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    total_amount DECIMAL(10, 2) NOT NULL,
+
+    -- Timestamps
+    placed_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    confirmed_at TIMESTAMP WITH TIME ZONE,
+    packed_at TIMESTAMP WITH TIME ZONE,
+    out_for_delivery_at TIMESTAMP WITH TIME ZONE,
+    delivered_at TIMESTAMP WITH TIME ZONE,
+    cancelled_at TIMESTAMP WITH TIME ZONE,
+
+    -- Notes
+    cancellation_reason TEXT,
+    internal_notes TEXT
+);
+
+CREATE TABLE order_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID REFERENCES orders(id) ON DELETE CASCADE,
+    product_id UUID REFERENCES products(id),
+    quantity INTEGER NOT NULL,
+    unit_price DECIMAL(10, 2) NOT NULL,
+    total_price DECIMAL(10, 2) NOT NULL,
+    product_snapshot JSONB, -- Product data snapshot at time of order
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Payment & Transactions Tables
+CREATE TABLE transactions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID REFERENCES orders(id),
+    transaction_id VARCHAR(100) UNIQUE NOT NULL, -- Razorpay transaction ID
+    payment_method VARCHAR(50) NOT NULL, -- upi, card, wallet, net_banking
+    payment_provider VARCHAR(50) NOT NULL DEFAULT 'razorpay',
+    amount DECIMAL(10, 2) NOT NULL,
+    currency VARCHAR(3) DEFAULT 'INR',
+    status VARCHAR(20) NOT NULL DEFAULT 'pending', -- pending, success, failed, refunded
+    gateway_response JSONB, -- Raw response from payment gateway
+    refund_amount DECIMAL(10, 2) DEFAULT 0,
+    refund_reason TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Delivery Management Tables
+CREATE TABLE delivery_partners (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id),
+    partner_code VARCHAR(50) UNIQUE NOT NULL,
+    vehicle_type VARCHAR(50), -- bike, car, bicycle
+    vehicle_number VARCHAR(20),
+    is_available BOOLEAN DEFAULT true,
+    current_latitude DECIMAL(10, 8),
+    current_longitude DECIMAL(11, 8),
+    last_location_update TIMESTAMP WITH TIME ZONE,
+    rating DECIMAL(3, 2) DEFAULT 0.0,
+    total_deliveries INTEGER DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE delivery_assignments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID REFERENCES orders(id),
+    delivery_partner_id UUID REFERENCES delivery_partners(id),
+    assigned_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    picked_up_at TIMESTAMP WITH TIME ZONE,
+    delivered_at TIMESTAMP WITH TIME ZONE,
+    notes TEXT
+);
+
+-- Zone Module Tables
+CREATE TABLE features (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    category VARCHAR(100), -- 'fresh', 'zone', 'infrastructure'
+    status VARCHAR(20) DEFAULT 'planned', -- planned, in_progress, beta, launched
+    priority INTEGER DEFAULT 0,
+    expected_completion DATE,
+    mockup_urls TEXT[],
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE feature_votes (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    feature_id UUID REFERENCES features(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    vote_type VARCHAR(10) NOT NULL, -- 'up', 'down'
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(feature_id, user_id)
+);
+
+CREATE TABLE feedback_submissions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id),
+    type VARCHAR(50) NOT NULL, -- 'bug_report', 'feature_request', 'general_feedback'
+    title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL,
+    category VARCHAR(100),
+    status VARCHAR(20) DEFAULT 'new', -- new, reviewed, in_progress, resolved, closed
+    admin_response TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE beta_features (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    feature_id UUID REFERENCES features(id),
+    name VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    is_active BOOLEAN DEFAULT true,
+    max_testers INTEGER,
+    current_testers INTEGER DEFAULT 0,
+    start_date TIMESTAMP WITH TIME ZONE,
+    end_date TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE beta_testers (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    beta_feature_id UUID REFERENCES beta_features(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    joined_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    feedback_submitted INTEGER DEFAULT 0,
+    UNIQUE(beta_feature_id, user_id)
+);
+
+-- Community & Charity Tables
+CREATE TABLE charitable_campaigns (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    organization_name VARCHAR(255) NOT NULL,
+    category VARCHAR(100), -- 'community_workers', 'animal_shelter', 'homeless_aid', 'education'
+    target_amount DECIMAL(10, 2),
+    raised_amount DECIMAL(10, 2) DEFAULT 0,
+    start_date DATE,
+    end_date DATE,
+    is_active BOOLEAN DEFAULT true,
+    images TEXT[],
+    thank_you_message TEXT,
+    impact_report TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE donations (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    campaign_id UUID REFERENCES charitable_campaigns(id),
+    user_id UUID REFERENCES users(id),
+    amount DECIMAL(10, 2) NOT NULL,
+    transaction_id UUID REFERENCES transactions(id),
+    is_anonymous BOOLEAN DEFAULT false,
+    message TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- System & Analytics Tables
+CREATE TABLE user_sessions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id),
+    session_token VARCHAR(255) UNIQUE NOT NULL,
+    device_info JSONB,
+    last_activity TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE audit_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    table_name VARCHAR(100) NOT NULL,
+    record_id UUID NOT NULL,
+    operation VARCHAR(20) NOT NULL, -- 'INSERT', 'UPDATE', 'DELETE'
+    old_values JSONB,
+    new_values JSONB,
+    user_id UUID REFERENCES users(id),
+    ip_address INET,
+    user_agent TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create Indexes for Performance
+CREATE INDEX idx_users_firebase_uid ON users(firebase_uid);
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_phone ON users(phone);
+CREATE INDEX idx_products_category_id ON products(category_id);
+CREATE INDEX idx_products_is_active ON products(is_active);
+CREATE INDEX idx_products_name ON products USING gin(to_tsvector('english', name));
+CREATE INDEX idx_products_brand ON products(brand);
+CREATE INDEX idx_orders_user_id ON orders(user_id);
+CREATE INDEX idx_orders_status ON orders(status);
+CREATE INDEX idx_orders_created_at ON orders(placed_at);
+CREATE INDEX idx_transactions_order_id ON transactions(order_id);
+CREATE INDEX idx_transactions_status ON transactions(status);
+CREATE INDEX idx_features_status ON features(status);
+CREATE INDEX idx_feedback_submissions_user_id ON feedback_submissions(user_id);
+CREATE INDEX idx_feedback_submissions_status ON feedback_submissions(status);
+
+-- Insert Sample Data
+INSERT INTO categories (name, slug, description, sort_order) VALUES
+('Dairy Products', 'dairy', 'Fresh dairy products including milk, cheese, and yogurt', 1),
+('Fruits & Vegetables', 'fruits-vegetables', 'Fresh fruits and vegetables', 2),
+('Grocery Staples', 'grocery-staples', 'Essential grocery items', 3),
+('Household Items', 'household', 'Cleaning and household maintenance items', 4);
+
+INSERT INTO products (category_id, name, slug, description, regular_price, stock_quantity, image_urls) VALUES
+((SELECT id FROM categories WHERE slug = 'dairy'), 'Fresh Milk', 'fresh-milk', 'Pure and fresh cow milk', 45.00, 100, ARRAY['https://example.com/milk.jpg']),
+((SELECT id FROM categories WHERE slug = 'dairy'), 'Greek Yogurt', 'greek-yogurt', 'Creamy Greek yogurt', 80.00, 50, ARRAY['https://example.com/yogurt.jpg']),
+((SELECT id FROM categories WHERE slug = 'fruits-vegetables'), 'Fresh Apples', 'fresh-apples', 'Crisp and sweet red apples', 120.00, 200, ARRAY['https://example.com/apples.jpg']),
+((SELECT id FROM categories WHERE slug = 'grocery-staples'), 'Basmati Rice', 'basmati-rice', 'Premium quality basmati rice', 150.00, 150, ARRAY['https://example.com/rice.jpg']);
+
+INSERT INTO features (title, description, category, status, priority) VALUES
+('Real-time Order Tracking', 'Track your orders in real-time with GPS location of delivery partner', 'fresh', 'in_progress', 1),
+('Smart Recommendations', 'AI-powered product recommendations based on your shopping history', 'fresh', 'planned', 2),
+('Community Voting', 'Vote on new features and improvements for FreshZone', 'zone', 'beta', 3);
+
+INSERT INTO charitable_campaigns (title, description, organization_name, category, target_amount) VALUES
+('Feed the Hungry', 'Provide meals to homeless and needy people in local communities', 'Community Food Bank', 'community_workers', 100000.00),
+('Animal Shelter Support', 'Support local animal shelters with food and medical supplies', 'Paws & Care Shelter', 'animal_shelter', 75000.00);
