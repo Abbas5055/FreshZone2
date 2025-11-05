@@ -23,6 +23,11 @@ class User(Base):
     community_score = Column(Integer, default=0)
     innovation_contributions = Column(Integer, default=0)
 
+    # Admin fields
+    role = Column(String(20), default='customer')  # 'customer', 'admin', 'manager'
+    permissions = Column(JSONB)  # Admin permissions
+    last_login = Column(DateTime(timezone=True))
+
     # Relationships
     addresses = relationship("UserAddress", back_populates="user", cascade="all, delete-orphan")
     orders = relationship("Order", back_populates="user")
