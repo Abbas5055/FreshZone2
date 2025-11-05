@@ -290,4 +290,46 @@ class ApiService {
   static void clearAuthToken() {
     _dio.options.headers.remove('Authorization');
   }
+
+  // Helper method for authenticated requests
+  static Future<Map<String, dynamic>> _makeAuthenticatedRequest(
+    String method,
+    String path, {
+    Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParams,
+  }) async {
+    try {
+      Options options = Options();
+
+      if (data != null) {
+        options.data = data;
+      }
+
+      if (queryParams != null) {
+        options.queryParameters = queryParams;
+      }
+
+      Response response;
+      switch (method.toUpperCase()) {
+        case 'GET':
+          response = await _dio.get(path, options: options);
+          break;
+        case 'POST':
+          response = await _dio.post(path, options: options);
+          break;
+        case 'PUT':
+          response = await _dio.put(path, options: options);
+          break;
+        case 'DELETE':
+          response = await _dio.delete(path, options: options);
+          break;
+        default:
+          throw Exception('Unsupported HTTP method: $method');
+      }
+
+      return response.data;
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
 }
