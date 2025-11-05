@@ -116,7 +116,8 @@ async def api_info():
             "products": "/api/products",
             "orders": "/api/orders",
             "payments": "/api/payments",
-            "zone": "/api/zone"
+            "zone": "/api/zone",
+            "admin": "/api/admin"
         },
         "documentation": "/docs",
         "timestamp": datetime.utcnow().isoformat()
