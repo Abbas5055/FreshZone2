@@ -285,6 +285,22 @@ flutter test integration_test/
 - `GET /api/cart` - Get shopping cart
 - `POST /api/cart` - Add item to cart
 
+### Admin Endpoints
+- `GET /api/admin/dashboard` - Get admin dashboard data
+- `GET /api/admin/products` - List products with admin info
+- `PUT /api/admin/products/{id}/price` - Update product price
+- `PUT /api/admin/products/{id}/stock` - Update product stock
+- `PUT /api/admin/products/bulk-update` - Bulk update products
+- `POST /api/admin/discounts` - Create discount
+- `PUT /api/admin/discounts/{id}` - Update discount
+- `GET /api/admin/discounts` - List discounts
+- `POST /api/admin/flash-sales` - Create flash sale
+- `GET /api/admin/flash-sales` - List flash sales
+- `GET /api/admin/stock-alerts` - Get stock alerts
+- `PUT /api/admin/stock-alerts/{id}/resolve` - Resolve stock alert
+- `GET /api/admin/activity-logs` - Get activity logs
+- `GET /api/admin/inventory-report` - Get inventory report
+
 ### Full API Documentation
 Visit http://localhost:8000/docs for interactive API documentation.
 
