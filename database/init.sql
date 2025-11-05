@@ -383,6 +383,137 @@ CREATE TABLE donations (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Wallet Management Tables
+CREATE TABLE user_wallets (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    current_balance DECIMAL(10, 2) DEFAULT 0.00,
+    total_added DECIMAL(10, 2) DEFAULT 0.00,
+    total_spent DECIMAL(10, 2) DEFAULT 0.00,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE wallet_transactions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    transaction_type VARCHAR(20) NOT NULL, -- 'top_up', 'order_payment', 'refund', 'withdrawal'
+    amount DECIMAL(10, 2) NOT NULL,
+    balance_before DECIMAL(10, 2) NOT NULL,
+    balance_after DECIMAL(10, 2) NOT NULL,
+    reference_id UUID, -- Can reference order_id, transaction_id, etc.
+    reference_type VARCHAR(50), -- 'order', 'refund', 'withdrawal', 'top_up'
+    description TEXT,
+    payment_method VARCHAR(50), -- 'upi', 'card', 'wallet', 'razorpay'
+    gateway_transaction_id VARCHAR(100), -- External transaction ID
+    status VARCHAR(20) NOT NULL DEFAULT 'pending', -- 'pending', 'success', 'failed', 'refunded'
+    metadata JSONB, -- Additional transaction metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Platform Fee Structure
+CREATE TABLE platform_fee_structure (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    min_amount DECIMAL(10, 2) NOT NULL,
+    max_amount DECIMAL(10, 2),
+    fee_percentage DECIMAL(5, 2) NOT NULL, -- Percentage fee
+    fixed_fee DECIMAL(10, 2) DEFAULT 0.00, -- Fixed fee amount
+    fee_type VARCHAR(20) NOT NULL DEFAULT 'percentage', -- 'percentage', 'fixed', 'hybrid'
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE platform_fees (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID REFERENCES orders(id) ON DELETE CASCADE,
+    order_amount DECIMAL(10, 2) NOT NULL,
+    fee_amount DECIMAL(10, 2) NOT NULL,
+    fee_percentage DECIMAL(5, 2),
+    fee_structure_id UUID REFERENCES platform_fee_structure(id),
+    status VARCHAR(20) NOT NULL DEFAULT 'pending', -- 'pending', 'collected', 'refunded'
+    collected_at TIMESTAMP WITH TIME ZONE,
+    settled_at TIMESTAMP WITH TIME ZONE,
+    settled_to_account_id UUID,
+    transaction_id UUID REFERENCES transactions(id),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Account Management Tables
+CREATE TABLE bank_accounts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    account_holder_name VARCHAR(255) NOT NULL,
+    account_number VARCHAR(50) NOT NULL,
+    ifsc_code VARCHAR(11) NOT NULL, -- Indian Financial System Code
+    bank_name VARCHAR(255) NOT NULL,
+    branch_name VARCHAR(255),
+    account_type VARCHAR(50) DEFAULT 'savings', -- 'savings', 'current', 'salary'
+    is_default BOOLEAN DEFAULT false,
+    is_verified BOOLEAN DEFAULT false,
+    verification_status VARCHAR(20) DEFAULT 'pending', -- 'pending', 'verified', 'failed'
+    verification_document_url TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE upi_accounts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    upi_id VARCHAR(255) NOT NULL, -- Virtual Payment Address
+    upi_name VARCHAR(255) NOT NULL,
+    is_default BOOLEAN DEFAULT false,
+    is_verified BOOLEAN DEFAULT false,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE SETTLEMENT_ACCOUNTS (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    admin_user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    account_type VARCHAR(20) NOT NULL, -- 'bank', 'upi'
+    account_holder_name VARCHAR(255) NOT NULL,
+    account_number VARCHAR(50), -- Bank account number or UPI ID
+    ifsc_code VARCHAR(11), -- For bank accounts
+    bank_name VARCHAR(255), -- For bank accounts
+    upi_id VARCHAR(255), -- For UPI accounts
+    is_active BOOLEAN DEFAULT true,
+    is_default BOOLEAN DEFAULT false,
+    verification_status VARCHAR(20) DEFAULT 'pending',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(admin_user_id, account_number, ifsc_code)
+);
+
+CREATE TABLE settlements (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    settlement_batch_id VARCHAR(100) UNIQUE NOT NULL,
+    total_amount DECIMAL(10, 2) NOT NULL,
+    platform_fee_amount DECIMAL(10,2) NOT NULL,
+    vendor_payout_amount DECIMAL(10,2) NOT NULL,
+    admin_payout_amount DECIMAL(10,2) NOT NULL,
+    status VARCHAR(20) DEFAULT 'pending', -- 'pending', 'processing', 'completed', 'failed'
+    settlement_date TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE settlement_transactions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    settlement_id UUID REFERENCES settlements(id) ON DELETE CASCADE,
+    order_id UUID REFERENCES orders(id),
+    platform_fee_amount DECIMAL(10, 2) NOT NULL,
+    vendor_payout_amount DECIMAL(10, 2) NOT NULL,
+    admin_payout_amount DECIMAL(10, 2) NOT NULL,
+    settlement_account_id UUID REFERENCES SETTLEMENT_ACCOUNTS(id),
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    utr_number VARCHAR(50), -- UTR for UPI settlements
+    transaction_reference VARCHAR(100),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 -- System & Analytics Tables
 CREATE TABLE user_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
