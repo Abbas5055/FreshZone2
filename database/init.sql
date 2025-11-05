@@ -20,7 +20,12 @@ CREATE TABLE users (
     -- Zone module specific fields
     bio TEXT,
     community_score INTEGER DEFAULT 0,
-    innovation_contributions INTEGER DEFAULT 0
+    innovation_contributions INTEGER DEFAULT 0,
+
+    -- Admin fields
+    role VARCHAR(20) DEFAULT 'customer', -- 'customer', 'admin', 'manager'
+    permissions JSONB, -- Admin permissions
+    last_login TIMESTAMP WITH TIME ZONE
 );
 
 CREATE TABLE user_addresses (
