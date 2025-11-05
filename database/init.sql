@@ -612,3 +612,15 @@ INSERT INTO bulk_pricing (product_id, min_quantity, max_quantity, discount_type,
 ((SELECT id FROM products WHERE slug = 'fresh-milk'), 5, 10, 'percentage', 5.00),
 ((SELECT id FROM products WHERE slug = 'fresh-milk'), 11, NULL, 'percentage', 10.00),
 ((SELECT id FROM products WHERE slug = 'greek-yogurt'), 3, 5, 'fixed_amount', 10.00);
+
+-- Insert Platform Fee Structure
+INSERT INTO platform_fee_structure (min_amount, max_amount, fee_percentage, fixed_fee, fee_type, is_active) VALUES
+(0.01, 49.99, 20.00, 0.00, 'percentage', true),
+(50.00, 99.99, 15.00, 0.00, 'percentage', true),
+(100.00, 499.99, 10.00, 0.00, 'percentage', true),
+(500.00, 99999999.99, 0.00, 0.00, 'fixed', true);
+
+-- Create Admin Settlement Account (for receiving platform fees)
+INSERT INTO settlement_accounts (admin_user_id, account_type, account_holder_name, account_number, ifsc_code, bank_name, is_active, is_default)
+SELECT id, 'bank', 'FreshZone Admin', '9876543210', 'KKBK000000', 'FreshZone Bank', true, true
+FROM users WHERE email = 'admin@freshzone.com';
