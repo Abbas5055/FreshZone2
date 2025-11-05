@@ -35,7 +35,7 @@ class UserAddress(Base):
     __tablename__ = "user_addresses"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), uuid.ForeignKey("users.id", ondelete="CASCADE"))
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     type = Column(String(20), nullable=False)  # 'home', 'work', 'other'
     name = Column(String(100), nullable=False)
     address_line1 = Column(Text, nullable=False)
