@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     RAZORPAY_WEBHOOK_SECRET: str = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
 
     # CORS
-    CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:8080", "*"]
+    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:8080", "*"]
 
     # Environment
     DEBUG: bool = os.getenv("DEBUG", "true").lower() == "true"
