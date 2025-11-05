@@ -459,3 +459,25 @@ INSERT INTO features (title, description, category, status, priority) VALUES
 INSERT INTO charitable_campaigns (title, description, organization_name, category, target_amount) VALUES
 ('Feed the Hungry', 'Provide meals to homeless and needy people in local communities', 'Community Food Bank', 'community_workers', 100000.00),
 ('Animal Shelter Support', 'Support local animal shelters with food and medical supplies', 'Paws & Care Shelter', 'animal_shelter', 75000.00);
+
+-- Insert Admin User
+INSERT INTO users (firebase_uid, email, full_name, role, permissions, is_active) VALUES
+('admin_freshzone_123', 'admin@freshzone.com', 'FreshZone Admin', 'admin',
+ '{"products": ["create", "read", "update", "delete"], "categories": ["create", "read", "update", "delete"], "orders": ["read", "update"], "discounts": ["create", "read", "update", "delete"], "users": ["read"], "analytics": ["read"]}',
+ true);
+
+-- Insert Sample Discounts
+INSERT INTO discounts (name, description, type, value, min_order_amount, is_active, is_public, start_date, created_by) VALUES
+('Welcome Discount', 'Special discount for new customers', 'percentage', 10.00, 500.00, true, true, NOW(), (SELECT id FROM users WHERE email = 'admin@freshzone.com')),
+('Weekend Special', 'Weekend discount on all products', 'fixed_amount', 50.00, 300.00, true, true, NOW(), (SELECT id FROM users WHERE email = 'admin@freshzone.com')),
+('Bulk Purchase', 'Discount on bulk orders', 'percentage', 15.00, 1000.00, true, true, NOW(), (SELECT id FROM users WHERE email = 'admin@freshzone.com'));
+
+-- Insert Sample Flash Sale
+INSERT INTO flash_sales (name, description, product_id, original_price, sale_price, stock_limit, start_time, end_time, created_by) VALUES
+('Mega Sale - Fresh Milk', 'Limited time offer on fresh milk', (SELECT id FROM products WHERE slug = 'fresh-milk'), 45.00, 35.00, 50, NOW(), NOW() + INTERVAL '7 days', (SELECT id FROM users WHERE email = 'admin@freshzone.com'));
+
+-- Insert Bulk Pricing
+INSERT INTO bulk_pricing (product_id, min_quantity, max_quantity, discount_type, discount_value) VALUES
+((SELECT id FROM products WHERE slug = 'fresh-milk'), 5, 10, 'percentage', 5.00),
+((SELECT id FROM products WHERE slug = 'fresh-milk'), 11, NULL, 'percentage', 10.00),
+((SELECT id FROM products WHERE slug = 'greek-yogurt'), 3, 5, 'fixed_amount', 10.00);
