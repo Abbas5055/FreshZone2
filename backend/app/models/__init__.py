@@ -18,5 +18,6 @@ __all__ = [
     "Feature", "FeatureVote", "FeedbackSubmission", "BetaFeature", "BetaTester",
     "CharitableCampaign", "Donation",
     "UserSession", "AuditLog",
-    "Discount", "FlashSale", "ProductDiscount", "BulkPricing", "InventoryLog", "StockAlert", "AdminActivityLog"
+    "Discount", "FlashSale", "ProductDiscount", "BulkPricing", "InventoryLog", "StockAlert", "AdminActivityLog",
+    "UserWallet", "WalletTransaction", "PlatformFeeStructure", "PlatformFee", "BankAccount", "UPIAccount", "SettlementAccount", "Settlement", "SettlementTransaction"
 ]
