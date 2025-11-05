@@ -16,5 +16,6 @@ __all__ = [
     "DeliveryPartner", "DeliveryAssignment",
     "Feature", "FeatureVote", "FeedbackSubmission", "BetaFeature", "BetaTester",
     "CharitableCampaign", "Donation",
-    "UserSession", "AuditLog"
+    "UserSession", "AuditLog",
+    "Discount", "FlashSale", "ProductDiscount", "BulkPricing", "InventoryLog", "StockAlert", "AdminActivityLog"
 ]
