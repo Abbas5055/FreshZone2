@@ -99,6 +99,111 @@ CREATE TABLE product_attributes (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Discount and Offer Tables
+CREATE TABLE discounts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    type VARCHAR(50) NOT NULL, -- 'percentage', 'fixed_amount', 'buy_x_get_y'
+    value DECIMAL(10, 2) NOT NULL, -- Discount value (percentage or amount)
+    min_order_amount DECIMAL(10, 2), -- Minimum order amount to apply discount
+    max_discount_amount DECIMAL(10, 2), -- Maximum discount amount (for percentage discounts)
+    applicable_to VARCHAR(50) DEFAULT 'all', -- 'all', 'category', 'product', 'user'
+    applicable_ids UUID[], -- Array of category/product/user IDs
+    usage_limit INTEGER, -- Total usage limit
+    usage_count INTEGER DEFAULT 0, -- Current usage count
+    user_limit INTEGER, -- Usage limit per user
+    is_active BOOLEAN DEFAULT true,
+    is_public BOOLEAN DEFAULT true, -- Show to customers
+    start_date TIMESTAMP WITH TIME ZONE,
+    end_date TIMESTAMP WITH TIME ZONE,
+    created_by UUID REFERENCES users(id),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE flash_sales (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    product_id UUID REFERENCES products(id),
+    category_id UUID REFERENCES categories(id),
+    original_price DECIMAL(10, 2) NOT NULL,
+    sale_price DECIMAL(10, 2) NOT NULL,
+    discount_percentage DECIMAL(5, 2) GENERATED ALWAYS AS (
+        ((original_price - sale_price) / original_price) * 100
+    ) STORED,
+    stock_limit INTEGER,
+    stock_sold INTEGER DEFAULT 0,
+    start_time TIMESTAMP WITH TIME ZONE NOT NULL,
+    end_time TIMESTAMP WITH TIME ZONE NOT NULL,
+    is_active BOOLEAN DEFAULT true,
+    created_by UUID REFERENCES users(id),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE product_discounts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id UUID REFERENCES products(id) ON DELETE CASCADE,
+    discount_id UUID REFERENCES discounts(id) ON DELETE CASCADE,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(product_id, discount_id)
+);
+
+CREATE TABLE bulk_pricing (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id UUID REFERENCES products(id) ON DELETE CASCADE,
+    min_quantity INTEGER NOT NULL,
+    max_quantity INTEGER,
+    discount_type VARCHAR(20) NOT NULL, -- 'percentage', 'fixed_amount'
+    discount_value DECIMAL(10, 2) NOT NULL,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Inventory Management Tables
+CREATE TABLE inventory_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id UUID REFERENCES products(id),
+    operation VARCHAR(20) NOT NULL, -- 'stock_in', 'stock_out', 'adjustment', 'sale'
+    quantity INTEGER NOT NULL, -- Positive for stock in, negative for stock out
+    previous_stock INTEGER,
+    new_stock INTEGER,
+    reason TEXT,
+    reference_type VARCHAR(50), -- 'order', 'adjustment', 'return', 'purchase'
+    reference_id UUID,
+    created_by UUID REFERENCES users(id),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE stock_alerts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id UUID REFERENCES products(id),
+    alert_type VARCHAR(20) NOT NULL, -- 'low_stock', 'out_of_stock', 'overstock'
+    threshold_value INTEGER, -- Reorder level or other threshold
+    current_stock INTEGER,
+    is_resolved BOOLEAN DEFAULT false,
+    resolved_at TIMESTAMP WITH TIME ZONE,
+    resolved_by UUID REFERENCES users(id),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Admin Activity Logs
+CREATE TABLE admin_activity_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    admin_user_id UUID REFERENCES users(id),
+    action VARCHAR(50) NOT NULL, -- 'create_product', 'update_price', 'update_stock', 'create_discount'
+    entity_type VARCHAR(50) NOT NULL, -- 'product', 'category', 'discount', 'order'
+    entity_id UUID,
+    old_values JSONB,
+    new_values JSONB,
+    ip_address INET,
+    user_agent TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 -- Order Management Tables
 CREATE TABLE orders (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
