@@ -117,6 +117,7 @@ FreshZone/
 │   │   ├── features/
 │   │   │   ├── fresh/        # Shopping module
 │   │   │   ├── zone/         # Innovation module
+│   │   │   ├── admin/        # Admin management
 │   │   │   ├── auth/         # Authentication
 │   │   │   └── shared/       # Common components
 │   │   └── main.dart
@@ -125,6 +126,10 @@ FreshZone/
 ├── backend/                   # FastAPI backend
 │   ├── app/
 │   │   ├── api/              # API endpoints
+│   │   │   ├── auth/         # Authentication
+│   │   │   ├── products/     # Product catalog
+│   │   │   ├── admin/        # Admin management
+│   │   │   └── zone/         # Innovation module
 │   │   ├── models/           # Database models
 │   │   ├── services/         # Business logic
 │   │   ├── schemas/          # Pydantic schemas
