@@ -19,6 +19,15 @@ FreshZone is a next-generation grocery delivery and community innovation platfor
 - **Community Voting**: Influence platform development
 - **Charitable Campaigns**: Support local causes with transparent donations
 
+### 👨‍💼 Admin Module - Management & Control
+- **Product Management**: Update prices, manage inventory, and control product status
+- **Discount Creation**: Create percentage discounts, fixed amount offers, and bulk pricing
+- **Flash Sales**: Launch time-limited promotional campaigns with stock limits
+- **Inventory Monitoring**: Real-time stock alerts, reorder level management, and inventory tracking
+- **Analytics Dashboard**: Comprehensive reports on sales, inventory, and system performance
+- **Activity Logging**: Complete audit trail of all administrative actions
+- **Bulk Operations**: Mass update products, prices, and inventory levels
+
 ## 🛠 Tech Stack
 
 ### Backend
