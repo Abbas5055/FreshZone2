@@ -424,6 +424,20 @@ CREATE INDEX idx_features_status ON features(status);
 CREATE INDEX idx_feedback_submissions_user_id ON feedback_submissions(user_id);
 CREATE INDEX idx_feedback_submissions_status ON feedback_submissions(status);
 
+-- Admin and Discount Indexes
+CREATE INDEX idx_users_role ON users(role);
+CREATE INDEX idx_discounts_is_active ON discounts(is_active);
+CREATE INDEX idx_discounts_dates ON discounts(start_date, end_date);
+CREATE INDEX idx_flash_sales_product_id ON flash_sales(product_id);
+CREATE INDEX idx_flash_sales_dates ON flash_sales(start_time, end_time);
+CREATE INDEX idx_flash_sales_is_active ON flash_sales(is_active);
+CREATE INDEX idx_inventory_logs_product_id ON inventory_logs(product_id);
+CREATE INDEX idx_inventory_logs_created_at ON inventory_logs(created_at);
+CREATE INDEX idx_stock_alerts_product_id ON stock_alerts(product_id);
+CREATE INDEX idx_stock_alerts_is_resolved ON stock_alerts(is_resolved);
+CREATE INDEX idx_admin_activity_logs_admin_user_id ON admin_activity_logs(admin_user_id);
+CREATE INDEX idx_admin_activity_logs_created_at ON admin_activity_logs(created_at);
+
 -- Insert Sample Data
 INSERT INTO categories (name, slug, description, sort_order) VALUES
 ('Dairy Products', 'dairy', 'Fresh dairy products including milk, cheese, and yogurt', 1),
