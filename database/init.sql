@@ -569,6 +569,32 @@ CREATE INDEX idx_stock_alerts_is_resolved ON stock_alerts(is_resolved);
 CREATE INDEX idx_admin_activity_logs_admin_user_id ON admin_activity_logs(admin_user_id);
 CREATE INDEX idx_admin_activity_logs_created_at ON admin_activity_logs(created_at);
 
+-- Wallet and Transaction Indexes
+CREATE INDEX idx_user_wallets_user_id ON user_wallets(user_id);
+CREATE INDEX idx_wallet_transactions_user_id ON wallet_transactions(user_id);
+CREATE INDEX idx_wallet_transactions_status ON wallet_transactions(status);
+CREATE INDEX idx_wallet_transactions_created_at ON wallet_transactions(created_at);
+CREATE INDEX idx_wallet_transactions_transaction_type ON wallet_transactions(transaction_type);
+CREATE INDEX idx_platform_fees_order_id ON platform_fees(order_id);
+CREATE INDEX idx_platform_fees_status ON platform_fees(status);
+CREATE INDEX idx_platform_fees_created_at ON platform_fees(created_at);
+CREATE INDEX idx_platform_fees_collected_at ON platform_fees(collected_at);
+
+-- Account Management Indexes
+CREATE INDEX idx_bank_accounts_user_id ON bank_accounts(user_id);
+CREATE INDEX idx_bank_accounts_is_default ON bank_accounts(is_default);
+CREATE INDEX idx_bank_accounts_is_verified ON bank_accounts(is_verified);
+CREATE INDEX idx_upi_accounts_user_id ON upi_accounts(user_id);
+CREATE INDEX idx_upi_accounts_is_default ON upi_accounts(is_default);
+CREATE INDEX idx_settlement_accounts_admin_user_id ON settlement_accounts(admin_user_id);
+CREATE INDEX idx_settlement_accounts_is_active ON settlement_accounts(is_active);
+CREATE INDEX idx_settlement_accounts_is_default ON settlement_accounts(is_default);
+CREATE INDEX idx_settlements_batch_id ON settlements(settlement_batch_id);
+CREATE INDEX idx_settlements_status ON settlements(status);
+CREATE INDEX idx_settlements_created_at ON settlements(created_at);
+CREATE INDEX idx_settlement_transactions_settlement_id ON settlement_transactions(settlement_id);
+CREATE INDEX idx_settlement_transactions_status ON settlement_transactions(status);
+
 -- Insert Sample Data
 INSERT INTO categories (name, slug, description, sort_order) VALUES
 ('Dairy Products', 'dairy', 'Fresh dairy products including milk, cheese, and yogurt', 1),
