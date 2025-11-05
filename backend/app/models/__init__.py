@@ -7,6 +7,7 @@ from .zone import Feature, FeatureVote, FeedbackSubmission, BetaFeature, BetaTes
 from .charity import CharitableCampaign, Donation
 from .system import UserSession, AuditLog
 from .admin import Discount, FlashSale, ProductDiscount, BulkPricing, InventoryLog, StockAlert, AdminActivityLog
+from .wallet import UserWallet, WalletTransaction, PlatformFeeStructure, PlatformFee, BankAccount, UpiAccount, SettlementAccount, Settlement, SettlementTransaction
 
 __all__ = [
     "User", "UserAddress",
