@@ -27,8 +27,8 @@ class FeatureVote(Base):
     __tablename__ = "feature_votes"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    feature_id = Column(UUID(as_uuid=True), uuid.ForeignKey("features.id", ondelete="CASCADE"))
-    user_id = Column(UUID(as_uuid=True), uuid.ForeignKey("users.id", ondelete="CASCADE"))
+    feature_id = Column(UUID(as_uuid=True), ForeignKey("features.id", ondelete="CASCADE"))
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     vote_type = Column(String(10), nullable=False)  # 'up', 'down'
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -40,7 +40,7 @@ class FeedbackSubmission(Base):
     __tablename__ = "feedback_submissions"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), uuid.ForeignKey("users.id"), index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), index=True)
     type = Column(String(50), nullable=False)  # 'bug_report', 'feature_request', 'general_feedback'
     title = Column(String(255), nullable=False)
     content = Column(Text, nullable=False)
@@ -57,7 +57,7 @@ class BetaFeature(Base):
     __tablename__ = "beta_features"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    feature_id = Column(UUID(as_uuid=True), uuid.ForeignKey("features.id"))
+    feature_id = Column(UUID(as_uuid=True), ForeignKey("features.id"))
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
     is_active = Column(Boolean, default=True)
@@ -75,8 +75,8 @@ class BetaTester(Base):
     __tablename__ = "beta_testers"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    beta_feature_id = Column(UUID(as_uuid=True), uuid.ForeignKey("beta_features.id", ondelete="CASCADE"))
-    user_id = Column(UUID(as_uuid=True), uuid.ForeignKey("users.id", ondelete="CASCADE"))
+    beta_feature_id = Column(UUID(as_uuid=True), ForeignKey("beta_features.id", ondelete="CASCADE"))
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     joined_at = Column(DateTime(timezone=True), server_default=func.now())
     feedback_submitted = Column(Integer, default=0)
 

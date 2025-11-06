@@ -6,7 +6,7 @@ from datetime import datetime
 class TopUpRequest(BaseModel):
     amount: Decimal = Field(..., gt=0)
     description: str = Field(..., min_length=1, max_length=500)
-    payment_method: str = Field(..., regex="^(upi|card|wallet|razorpay|net_banking)$")
+    payment_method: str = Field(..., pattern="^(upi|card|wallet|razorpay|net_banking)$")
     gateway_transaction_id: Optional[str] = Field(None)
 
 class TopUpResponse(BaseModel):
@@ -106,10 +106,10 @@ class WalletTransaction(BaseModel):
 
 # Admin Settlement Management
 class SettlementAccountRequest(BaseModel):
-    account_type: str = Field(..., regex="^(bank|upi)$")
+    account_type: str = Field(..., pattern="^(bank|upi)$")
     account_holder_name: str = Field(..., min_length=2, max_length=255)
     account_number: str = Field(..., min_length=10, max_length=50)
-    ifsc_code: str = Field(..., regex="^[A-Z]{11}$")
+    ifsc_code: str = Field(..., pattern="^[A-Z]{11}$")
     bank_name: str = Field(..., min_length=2, max_length=255)
     branch_name: Optional[str] = Field(None)
     account_type: str = Field(default='savings')
@@ -145,7 +145,7 @@ class CreateUPIAccountResponse(BaseModel):
 class BankAccountRequest(BaseModel):
     account_holder_name: str = Field(..., min_length=2, max_length=255)
     account_number: str = Field(..., min_length=10, max_length=50)
-    ifsc_code: str = Field(..., regex="^[A-Z]{11}$")
+    ifsc_code: str = Field(..., pattern="^[A-Z]{11}$")
     bank_name: str = Field(..., min_length=2, max_length=255)
     branch_name: Optional[str] = None
     account_type: str = Field(default='savings')

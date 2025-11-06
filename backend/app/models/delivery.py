@@ -9,7 +9,7 @@ class DeliveryPartner(Base):
     __tablename__ = "delivery_partners"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), uuid.ForeignKey("users.id"))
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"))
     partner_code = Column(String(50), unique=True, nullable=False)
     vehicle_type = Column(String(50))  # bike, car, bicycle
     vehicle_number = Column(String(20))
@@ -29,8 +29,8 @@ class DeliveryAssignment(Base):
     __tablename__ = "delivery_assignments"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    order_id = Column(UUID(as_uuid=True), uuid.ForeignKey("orders.id"))
-    delivery_partner_id = Column(UUID(as_uuid=True), uuid.ForeignKey("delivery_partners.id"))
+    order_id = Column(UUID(as_uuid=True), ForeignKey("orders.id"))
+    delivery_partner_id = Column(UUID(as_uuid=True), ForeignKey("delivery_partners.id"))
     assigned_at = Column(DateTime(timezone=True), server_default=func.now())
     picked_up_at = Column(DateTime(timezone=True))
     delivered_at = Column(DateTime(timezone=True))

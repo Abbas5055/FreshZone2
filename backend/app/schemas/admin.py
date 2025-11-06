@@ -9,7 +9,7 @@ class ProductPriceUpdate(BaseModel):
 
 class ProductStockUpdate(BaseModel):
     stock_quantity: int = Field(..., ge=0, description="New stock quantity")
-    operation: str = Field(default="adjustment", regex="^(stock_in|stock_out|adjustment|sale)$")
+    operation: str = Field(default="adjustment", pattern="^(stock_in|stock_out|adjustment|sale)$")
     reason: Optional[str] = Field(None, max_length=500, description="Reason for stock change")
 
 class BulkProductUpdate(BaseModel):
@@ -25,11 +25,11 @@ class BulkUpdateRequest(BaseModel):
 class DiscountCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = Field(None, max_length=1000)
-    type: str = Field(..., regex="^(percentage|fixed_amount|buy_x_get_y)$")
+    type: str = Field(..., pattern="^(percentage|fixed_amount|buy_x_get_y)$")
     value: Decimal = Field(..., gt=0)
     min_order_amount: Optional[Decimal] = Field(None, ge=0)
     max_discount_amount: Optional[Decimal] = Field(None, ge=0)
-    applicable_to: str = Field(default="all", regex="^(all|category|product|user)$")
+    applicable_to: str = Field(default="all", pattern="^(all|category|product|user)$")
     applicable_ids: Optional[List[str]] = None
     usage_limit: Optional[int] = Field(None, gt=0)
     user_limit: Optional[int] = Field(None, gt=0)
@@ -41,11 +41,11 @@ class DiscountCreate(BaseModel):
 class DiscountUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = Field(None, max_length=1000)
-    type: Optional[str] = Field(None, regex="^(percentage|fixed_amount|buy_x_get_y)$")
+    type: Optional[str] = Field(None, pattern="^(percentage|fixed_amount|buy_x_get_y)$")
     value: Optional[Decimal] = Field(None, gt=0)
     min_order_amount: Optional[Decimal] = Field(None, ge=0)
     max_discount_amount: Optional[Decimal] = Field(None, ge=0)
-    applicable_to: Optional[str] = Field(None, regex="^(all|category|product|user)$")
+    applicable_to: Optional[str] = Field(None, pattern="^(all|category|product|user)$")
     applicable_ids: Optional[List[str]] = None
     usage_limit: Optional[int] = Field(None, gt=0)
     user_limit: Optional[int] = Field(None, gt=0)
@@ -114,7 +114,7 @@ class BulkPricingCreate(BaseModel):
     product_id: str
     min_quantity: int = Field(..., gt=0)
     max_quantity: Optional[int] = Field(None, gt=0)
-    discount_type: str = Field(..., regex="^(percentage|fixed_amount)$")
+    discount_type: str = Field(..., pattern="^(percentage|fixed_amount)$")
     discount_value: Decimal = Field(..., gt=0)
     is_active: bool = Field(default=True)
 
