@@ -21,7 +21,7 @@ class AddressResponse(BaseModel):
         from_attributes = True
 
 class CreateAddressRequest(BaseModel):
-    type: str = Field(..., regex="^(home|work|other)$")
+    type: str = Field(..., pattern="^(home|work|other)$")
     name: str
     address_line1: str
     address_line2: Optional[str] = None

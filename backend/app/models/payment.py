@@ -9,7 +9,7 @@ class Transaction(Base):
     __tablename__ = "transactions"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    order_id = Column(UUID(as_uuid=True), uuid.ForeignKey("orders.id"), index=True)
+    order_id = Column(UUID(as_uuid=True), ForeignKey("orders.id"), index=True)
     transaction_id = Column(String(100), unique=True, nullable=False)  # Razorpay transaction ID
     payment_method = Column(String(50), nullable=False)  # upi, card, wallet, net_banking
     payment_provider = Column(String(50), nullable=False, default='razorpay')

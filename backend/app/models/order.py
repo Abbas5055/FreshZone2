@@ -10,10 +10,10 @@ class Order(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     order_number = Column(String(50), unique=True, nullable=False, index=True)
-    user_id = Column(UUID(as_uuid=True), uuid.ForeignKey("users.id"), index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), index=True)
 
     # Delivery Information
-    delivery_address_id = Column(UUID(as_uuid=True), uuid.ForeignKey("user_addresses.id"))
+    delivery_address_id = Column(UUID(as_uuid=True), ForeignKey("user_addresses.id"))
     delivery_slot_start = Column(DateTime(timezone=True))
     delivery_slot_end = Column(DateTime(timezone=True))
     delivery_instructions = Column(Text)
@@ -53,8 +53,8 @@ class OrderItem(Base):
     __tablename__ = "order_items"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    order_id = Column(UUID(as_uuid=True), uuid.ForeignKey("orders.id", ondelete="CASCADE"))
-    product_id = Column(UUID(as_uuid=True), uuid.ForeignKey("products.id"))
+    order_id = Column(UUID(as_uuid=True), ForeignKey("orders.id", ondelete="CASCADE"))
+    product_id = Column(UUID(as_uuid=True), ForeignKey("products.id"))
     quantity = Column(Integer, nullable=False)
     unit_price = Column(DECIMAL(10, 2), nullable=False)
     total_price = Column(DECIMAL(10, 2), nullable=False)

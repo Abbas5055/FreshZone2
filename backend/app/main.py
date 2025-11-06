@@ -7,8 +7,7 @@ from datetime import datetime
 import logging
 
 from .config import settings
-from .database import engine
-from .models import Base
+from .database import engine, Base
 from .api.auth import router as auth_router
 from .api.products import router as products_router
 from .api.admin import router as admin_router

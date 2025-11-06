@@ -31,10 +31,10 @@ class Donation(Base):
     __tablename__ = "donations"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    campaign_id = Column(UUID(as_uuid=True), uuid.ForeignKey("charitable_campaigns.id"))
-    user_id = Column(UUID(as_uuid=True), uuid.ForeignKey("users.id"))
+    campaign_id = Column(UUID(as_uuid=True), ForeignKey("charitable_campaigns.id"))
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"))
     amount = Column(DECIMAL(10, 2), nullable=False)
-    transaction_id = Column(UUID(as_uuid=True), uuid.ForeignKey("transactions.id"))
+    transaction_id = Column(UUID(as_uuid=True), ForeignKey("transactions.id"))
     is_anonymous = Column(Boolean, default=False)
     message = Column(Text)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

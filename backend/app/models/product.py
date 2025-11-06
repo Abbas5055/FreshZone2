@@ -12,7 +12,7 @@ class Category(Base):
     name = Column(String(100), nullable=False)
     slug = Column(String(100), unique=True, nullable=False, index=True)
     description = Column(Text)
-    parent_id = Column(UUID(as_uuid=True), uuid.ForeignKey("categories.id"))
+    parent_id = Column(UUID(as_uuid=True), ForeignKey("categories.id"))
     image_url = Column(Text)
     sort_order = Column(Integer, default=0)
     is_active = Column(Boolean, default=True)
@@ -20,13 +20,13 @@ class Category(Base):
 
     # Relationships
     products = relationship("Product", back_populates="category")
-    children = relationship("Category", backref=relationship("parent", remote_side=[id]))
+    parent = relationship("Category", remote_side=[id], backref="children")
 
 class Product(Base):
     __tablename__ = "products"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    category_id = Column(UUID(as_uuid=True), uuid.ForeignKey("categories.id"), index=True)
+    category_id = Column(UUID(as_uuid=True), ForeignKey("categories.id"), index=True)
     name = Column(String(255), nullable=False)
     slug = Column(String(255), unique=True, nullable=False)
     description = Column(Text)
@@ -69,7 +69,7 @@ class ProductAttribute(Base):
     __tablename__ = "product_attributes"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    product_id = Column(UUID(as_uuid=True), uuid.ForeignKey("products.id", ondelete="CASCADE"))
+    product_id = Column(UUID(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE"))
     attribute_name = Column(String(100), nullable=False)
     attribute_value = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

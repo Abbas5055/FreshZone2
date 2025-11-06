@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Boolean, DateTime, Text, Integer, ForeignKey, DECIMAL
+from sqlalchemy import Column, String, Boolean, DateTime, Text, Integer, ForeignKey, DECIMAL, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -36,7 +36,7 @@ class WalletTransaction(Base):
     payment_method = Column(String(50))  # 'upi', 'card', 'wallet', 'razorpay'
     gateway_transaction_id = Column(String(100))  # External transaction ID
     status = Column(String(20), nullable=False, default='pending')  # 'pending', 'success', 'failed', 'refunded'
-    metadata = Column(JSONB)  # Additional transaction metadata
+    extra_metadata = Column(JSONB)  # Additional transaction metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -73,7 +73,7 @@ class PlatformFee(Base):
     collected_at = Column(DateTime(timezone=True))
     settled_at = Column(DateTime(timezone=True))
     settled_to_account_id = Column(UUID(as_uuid=True), ForeignKey("settlement_accounts.id"))
-    transaction_id = Column(UUID(as_uuid=True), ForeignKey("transactions(id"))
+    transaction_id = Column(UUID(as_uuid=True), ForeignKey("transactions.id"))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
@@ -135,7 +135,9 @@ class SettlementAccount(Base):
     verification_status = Column(String(20), default='pending')
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    unique(admin_user_id, account_number, ifsc_code)
+    __table_args__ = (
+        UniqueConstraint('admin_user_id', 'account_number', 'ifsc_code', name='uq_settlement_account_uniqueness'),
+    )
 
     # Relationships
     admin_user = relationship("User")
@@ -169,7 +171,7 @@ class SettlementTransaction(Base):
     platform_fee_amount = Column(DECIMAL(10, 2), nullable=False)
     vendor_payout_amount = Column(DECIMAL(10, 2), nullable=False)
     admin_payout_amount = Column(DECIMAL(10, 2), nullable=False)
-    settlement_account_id = Column(UUID(as_uuid=True), ForeignKey("settlement_accounts(id"))
+    settlement_account_id = Column(UUID(as_uuid=True), ForeignKey("settlement_accounts.id"))
     status = Column(String(20), nullable=False, default='pending')
     utr_number = Column(String(50))  # UTR for UPI settlements
     transaction_reference = Column(String(100))
